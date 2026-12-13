@@ -1,13 +1,11 @@
+
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useCallback, useEffect, useState } from "react";
 import { toggleMenu } from "../utilis/appSlice";
 import "./Head.css";
-import { useState } from "react";
-import { useEffect } from "react";
 import { YOUTUBE_SEARCH_API } from "../utilis/constants";
-import { useSelector } from "react-redux";
-import { cacheResults } from "../utilis/searchSlice"; 
-import { setSearchResults } from "../utilis/searchSlice";
+import { cacheResults, setSearchResults } from "../utilis/searchSlice";
 
 const Head = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -15,43 +13,45 @@ const Head = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
 
-  const searchCache = useSelector((store) => store.search)
+  const searchCache = useSelector((store) => store.search);
+  const dispatch = useDispatch();
+
+  const getSearchSuggestions = useCallback(async () => {
+    if (!searchQuery.trim()) {
+      setSuggestions([]);
+      return;
+    }
+
+    const data = await fetch(YOUTUBE_SEARCH_API + searchQuery);
+    const json = await data.json();
+
+    setSuggestions(json[1]);
+
+    dispatch(
+      cacheResults({
+        [searchQuery]: json[1],
+      })
+    );
+  }, [searchQuery, dispatch]);
 
   useEffect(() => {
-    //make an API call after every key press
-    //but if the difference between 2 key press is less than 200ms
-    // then decline the API call
-    const timer = setTimeout(() =>{
-      if(searchCache.cache[searchQuery]){
+    const timer = setTimeout(() => {
+      if (searchCache.cache[searchQuery]) {
         setSuggestions(searchCache.cache[searchQuery]);
+      } else {
+        getSearchSuggestions();
       }
-      else{
-        getSearchSuggestions()
-      }
-      
     }, 200);
+
     return () => {
       clearTimeout(timer);
     };
-  }, [searchQuery]);
-
-  const getSearchSuggestions = async () => {
-    const data = await fetch(YOUTUBE_SEARCH_API + searchQuery);
-    const json = await data.json();
-    setSuggestions(json[1]);
-    // console.log(json[1]);
-    //update cache
-    dispatch(
-      cacheResults({ 
-      [searchQuery]: json[1] 
-      })
-    );
-  };
-  const dispatch = useDispatch();
+  }, [searchQuery, searchCache.cache, getSearchSuggestions]);
 
   const handleSearch = (event) => {
     event.preventDefault();
     const query = searchQuery.trim();
+
     if (!query) return;
 
     dispatch(setSearchResults(query));
@@ -100,6 +100,7 @@ const Head = () => {
               <path d="m16 16 5 5" />
             </svg>
           </button>
+
           <button
             className="search-submit mobile-search-trigger"
             type="button"
@@ -112,6 +113,7 @@ const Head = () => {
             </svg>
           </button>
         </form>
+
         <button
           className="header-icon-button voice-search"
           type="button"
@@ -122,6 +124,7 @@ const Head = () => {
             <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V22m-4 0h8" />
           </svg>
         </button>
+
         {showSuggestions && (
           <div className="absolute top-8 left-10 w-[35rem] py-2 px-5 bg-white border border-gray-100 shadow-lg rounded-lg mt-2">
             <ul>
@@ -130,9 +133,9 @@ const Head = () => {
                   key={s}
                   onMouseDown={(e) => e.preventDefault()}
                   className="flex font-semibold gap-4 mb-2 py-2 hover:bg-gray-100"
-                  onClick={()=>{ 
+                  onClick={() => {
                     setSearchQuery(s);
-                    dispatch(setSearchResults(s))
+                    dispatch(setSearchResults(s));
                     setShowSuggestions(false);
                   }}
                 >
@@ -163,6 +166,7 @@ const Head = () => {
           </svg>
           <span>Create</span>
         </button>
+
         <button
           className="header-icon-button notification-button"
           type="button"
@@ -172,12 +176,14 @@ const Head = () => {
             <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" />
           </svg>
         </button>
+
         <img
           className="profile-avatar"
           src="https://www.pngitem.com/pimgs/m/146-1468479_my-profile-icon-blank-profile-picture-circle-hd.png"
           alt="Profile"
         />
       </div>
+
       {isMobileSearchOpen && (
         <div className="mobile-search-bar">
           <button
@@ -193,6 +199,7 @@ const Head = () => {
               <path d="m15 18-6-6 6-6M9 12h12" />
             </svg>
           </button>
+
           <form className="mobile-search-form" onSubmit={handleSearch}>
             <input
               autoFocus
@@ -203,6 +210,7 @@ const Head = () => {
               aria-label="Search"
               placeholder="Search"
             />
+
             <button
               className="mobile-search-clear"
               type="button"
@@ -213,6 +221,7 @@ const Head = () => {
                 <path d="m6 6 12 12M18 6 6 18" />
               </svg>
             </button>
+
             <button
               className="mobile-search-submit"
               type="submit"
@@ -224,6 +233,7 @@ const Head = () => {
               </svg>
             </button>
           </form>
+
           {showSuggestions && suggestions.length > 0 && (
             <ul className="mobile-search-suggestions">
               {suggestions.map((suggestion) => (

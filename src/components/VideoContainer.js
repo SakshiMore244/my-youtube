@@ -14,7 +14,6 @@ import {
 } from "../utilis/videoSlice";
 
 const VideoContainer = () => {
-  const [videos, setVideos] = useState([]);
   const videoResults = useSelector((store) => store.video.videos ?? []);
   // console.log("Videos from Redux:", videoResults);
   const searchResults = useSelector((store) => store.search.query);
@@ -73,7 +72,7 @@ const VideoContainer = () => {
 
   useEffect(() => {
     getVideos();
-  }, [searchResults]);
+  }, [getVideos]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(() => {

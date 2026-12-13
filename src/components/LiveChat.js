@@ -25,7 +25,7 @@ const LiveChart = () =>{
 
         return ()=> clearInterval(i)
         
-    },[])
+    }, [dispatch])
     return(
         <>
         <div className="overflow-hidden rounded-xl border border-[#e5e5e5] bg-white">

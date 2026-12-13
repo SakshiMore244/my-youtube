@@ -60,7 +60,7 @@ const commentData= [
 ]
 
 const Comment = ({data}) =>{
-    const {name, text, replies} = data;
+    const {name, text} = data;
 return(
     <div className="flex gap-4 py-4">
         <img
