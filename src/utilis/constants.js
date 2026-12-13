@@ -1,4 +1,4 @@
-const GOOGLE_API_KEY = "AIzaSyD-4yRlPM9-DdWwn1oqI7TqzI3goP065-s"
+const GOOGLE_API_KEY = "AIzaSyAOV3rDpOxHaTycpYgOzOw2TOCsu9kThvY"
 
 export const YOUTUBE_VIDEOS_API = "https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&chart=mostPopular&maxResults=50&regionCode=IN&key=" + GOOGLE_API_KEY;
 
