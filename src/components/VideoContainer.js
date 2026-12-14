@@ -5,6 +5,7 @@ import {
   YOUTUBE_SEARCH_RESULTS_API,
 } from "../utilis/constants";
 import VideoCard from "./VideoCard";
+import Shimmer from "./Shimmer";
 import { Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -35,7 +36,7 @@ const VideoContainer = () => {
     "sheru",
     "shru",
     "vinay",
-    "badmash"
+    "badmash",
   ];
 
   // Filter videos based on title and channel name
@@ -124,6 +125,14 @@ const VideoContainer = () => {
       aria-label="Videos"
       className="grid grid-cols-1 gap-x-4 gap-y-7 pb-8 sm:grid-cols-2 sm:gap-y-10 xl:grid-cols-3 2xl:grid-cols-4"
     >
+      {/* Initial loading shimmer */}
+      {filteredVideos.length === 0 && isLoading &&
+        Array(8)
+          .fill("")
+          .map((_, index) => <Shimmer key={index} />)
+      }
+
+      {/* Filtered video cards */}
       {filteredVideos.map((video) => {
         const videoId = video.id?.videoId || video.id;
 
@@ -138,6 +147,7 @@ const VideoContainer = () => {
         );
       })}
 
+      {/* Error message */}
       {error && (
         <p
           className="col-span-full py-12 text-center text-sm text-red-600"
@@ -147,21 +157,14 @@ const VideoContainer = () => {
         </p>
       )}
 
-      {!error && filteredVideos.length === 0 && isLoading && (
-        <p
-          className="col-span-full py-12 text-center text-sm text-[#606060]"
-          role="status"
-        >
-          Loading videos...
-        </p>
-      )}
-
+      {/* No videos message */}
       {!error && filteredVideos.length === 0 && !isLoading && (
         <p className="col-span-full py-12 text-center text-sm text-[#606060]">
           No videos found.
         </p>
       )}
 
+      {/* Infinite scroll observer */}
       <div ref={observerRef} className="col-span-full h-1" />
     </section>
   );
