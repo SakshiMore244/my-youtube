@@ -34,12 +34,27 @@ export function generateRandomName() {
 // Posted by csharptest.net, modified by community. See post 'Timeline' for change history
 // Retrieved 2026-12-13, License - CC BY-SA 4.0
 
-export function makeRandomMessage(length) {
-    var result           = '';
-    var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    var charactersLength = characters.length;
-    for ( var i = 0; i < length; i++ ) {
-        result += characters.charAt(Math.floor(Math.random() * charactersLength));
-    }
-    return result;
-}
+// export function makeRandomMessage(length) {
+//     var result           = '';
+//     var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+//     var charactersLength = characters.length;
+//     for ( var i = 0; i < length; i++ ) {
+//         result += characters.charAt(Math.floor(Math.random() * charactersLength));
+//     }
+//     return result;
+// }
+
+const MESSAGES = [
+  "This part is so helpful!",
+  "Anyone else taking notes right now?",
+  "That example was 🔥",
+  "Love how clearly this is explained.",
+  "Can you share the repo link?",
+  "Waiting for the next live already.",
+  "This is better than most paid courses.",
+  "Dark mode tutorial when?",
+  "I finally understand this concept.",
+  "Please do a video on performance next.",
+];
+
+export const makeRandomMessage = () => MESSAGES[Math.floor(Math.random() * MESSAGES.length)];
