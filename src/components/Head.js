@@ -1,10 +1,8 @@
 
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useCallback, useEffect, useState } from "react";
 import { toggleMenu } from "../utilis/appSlice";
 import "./Head.css";
-import { YOUTUBE_SEARCH_API } from "../utilis/constants";
 import { cacheResults, setSearchResults } from "../utilis/searchSlice";
 
 const Head = () => {
@@ -22,19 +20,36 @@ const Head = () => {
       return;
     }
 
-    const data = await fetch(YOUTUBE_SEARCH_API + searchQuery);
-    const json = await data.json();
+    try {
+      const data = await fetch(
+        `/api/suggestions?q=${encodeURIComponent(searchQuery)}`
+      );
 
-    setSuggestions(json[1]);
+      if (!data.ok) {
+        throw new Error("Unable to fetch suggestions");
+      }
 
-    dispatch(
-      cacheResults({
-        [searchQuery]: json[1],
-      })
-    );
+      const json = await data.json();
+
+      setSuggestions(json[1] || []);
+
+      dispatch(
+        cacheResults({
+          [searchQuery]: json[1] || [],
+        })
+      );
+    } catch (error) {
+      console.error("Suggestions error:", error);
+      setSuggestions([]);
+    }
   }, [searchQuery, dispatch]);
 
   useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSuggestions([]);
+      return;
+    }
+
     const timer = setTimeout(() => {
       if (searchCache.cache[searchQuery]) {
         setSuggestions(searchCache.cache[searchQuery]);
@@ -43,9 +58,7 @@ const Head = () => {
       }
     }, 200);
 
-    return () => {
-      clearTimeout(timer);
-    };
+    return () => clearTimeout(timer);
   }, [searchQuery, searchCache.cache, getSearchSuggestions]);
 
   const handleSearch = (event) => {
