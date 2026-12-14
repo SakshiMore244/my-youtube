@@ -28,6 +28,27 @@ const VideoContainer = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Keywords to hide unwanted videos
+  const blockedKeywords = [
+    "bhojpuri",
+    "kambal odha",
+    "sheru",
+    "shru",
+    "vinay",
+    "badmash"
+  ];
+
+  // Filter videos based on title and channel name
+  const filteredVideos = videoResults.filter((video) => {
+    const title = video.snippet?.title?.toLowerCase() || "";
+    const channel = video.snippet?.channelTitle?.toLowerCase() || "";
+
+    return !blockedKeywords.some(
+      (keyword) =>
+        title.includes(keyword) || channel.includes(keyword)
+    );
+  });
+
   const getVideos = useCallback(
     async (isNextPage = false) => {
       const pageToken = nextPageTokenRef.current;
@@ -103,7 +124,7 @@ const VideoContainer = () => {
       aria-label="Videos"
       className="grid grid-cols-1 gap-x-4 gap-y-7 pb-8 sm:grid-cols-2 sm:gap-y-10 xl:grid-cols-3 2xl:grid-cols-4"
     >
-      {videoResults.map((video) => {
+      {filteredVideos.map((video) => {
         const videoId = video.id?.videoId || video.id;
 
         return (
@@ -126,7 +147,7 @@ const VideoContainer = () => {
         </p>
       )}
 
-      {!error && videoResults.length === 0 && isLoading && (
+      {!error && filteredVideos.length === 0 && isLoading && (
         <p
           className="col-span-full py-12 text-center text-sm text-[#606060]"
           role="status"
@@ -135,7 +156,7 @@ const VideoContainer = () => {
         </p>
       )}
 
-      {!error && videoResults.length === 0 && !isLoading && (
+      {!error && filteredVideos.length === 0 && !isLoading && (
         <p className="col-span-full py-12 text-center text-sm text-[#606060]">
           No videos found.
         </p>
