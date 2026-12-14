@@ -1,5 +1,5 @@
-import React, { useState, useRef, useCallback } from "react";
-import { useEffect } from "react";
+
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   YOUTUBE_VIDEOS_API,
   YOUTUBE_SEARCH_RESULTS_API,
@@ -15,18 +15,26 @@ import {
 
 const VideoContainer = () => {
   const videoResults = useSelector((store) => store.video.videos ?? []);
-  // console.log("Videos from Redux:", videoResults);
   const searchResults = useSelector((store) => store.search.query);
   const dispatch = useDispatch();
   const nextPageToken = useSelector((store) => store.video.nextPageToken);
+
   const observerRef = useRef(null);
+  const loadingRef = useRef(false);
+  const nextPageTokenRef = useRef(nextPageToken);
+
+  nextPageTokenRef.current = nextPageToken;
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const getVideos = useCallback(
     async (isNextPage = false) => {
-      if (isLoading || (isNextPage && !nextPageToken)) return;
+      const pageToken = nextPageTokenRef.current;
 
+      if (loadingRef.current || (isNextPage && !pageToken)) return;
+
+      loadingRef.current = true;
       setIsLoading(true);
       setError("");
 
@@ -34,8 +42,8 @@ const VideoContainer = () => {
         let data;
         let url = YOUTUBE_VIDEOS_API;
 
-        if (isNextPage && nextPageToken) {
-          url += `&pageToken=${nextPageToken}`;
+        if (isNextPage && pageToken) {
+          url += `&pageToken=${pageToken}`;
         }
 
         if (searchResults.length === 0) {
@@ -49,25 +57,27 @@ const VideoContainer = () => {
         }
 
         const json = await data.json();
+
         if (!data.ok) {
           throw new Error(json.error?.message || "API request failed");
         }
 
-        // setVideos(json.items);
         if (isNextPage) {
           dispatch(addVideos(json.items));
         } else {
           dispatch(setNewVideos(json.items));
         }
+
         dispatch(setNextPageToken(json.nextPageToken || null));
       } catch (error) {
         console.error("Error fetching videos:", error);
         setError(error.message || "Unable to load videos.");
       } finally {
+        loadingRef.current = false;
         setIsLoading(false);
       }
     },
-    [isLoading, nextPageToken, searchResults, dispatch],
+    [searchResults, dispatch],
   );
 
   useEffect(() => {
@@ -75,13 +85,16 @@ const VideoContainer = () => {
   }, [getVideos]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(() => {
-      getVideos(true);
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        getVideos(true);
+      }
     });
 
     if (observerRef.current) {
       observer.observe(observerRef.current);
     }
+
     return () => observer.disconnect();
   }, [getVideos]);
 
@@ -92,6 +105,7 @@ const VideoContainer = () => {
     >
       {videoResults.map((video) => {
         const videoId = video.id?.videoId || video.id;
+
         return (
           <Link
             key={videoId}
@@ -102,21 +116,31 @@ const VideoContainer = () => {
           </Link>
         );
       })}
+
       {error && (
-        <p className="col-span-full py-12 text-center text-sm text-red-600" role="alert">
-          Couldn&apos;t load videos: {error}
+        <p
+          className="col-span-full py-12 text-center text-sm text-red-600"
+          role="alert"
+        >
+          Couldn't load videos: {error}
         </p>
       )}
+
       {!error && videoResults.length === 0 && isLoading && (
-        <p className="col-span-full py-12 text-center text-sm text-[#606060]" role="status">
+        <p
+          className="col-span-full py-12 text-center text-sm text-[#606060]"
+          role="status"
+        >
           Loading videos...
         </p>
       )}
+
       {!error && videoResults.length === 0 && !isLoading && (
         <p className="col-span-full py-12 text-center text-sm text-[#606060]">
           No videos found.
         </p>
       )}
+
       <div ref={observerRef} className="col-span-full h-1" />
     </section>
   );
